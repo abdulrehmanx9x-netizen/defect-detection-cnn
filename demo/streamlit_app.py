@@ -3,6 +3,8 @@
 Model: ImageNet-pretrained ResNet18 fine-tuned on NEU-CLS (6 hot-rolled steel defect classes).
 Training code and results: https://github.com/abdulrehmanx9x-netizen/defect-detection-cnn
 """
+import glob
+import io
 import os
 
 import matplotlib
@@ -18,7 +20,8 @@ matplotlib.use("Agg")
 from matplotlib import cm  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WEIGHTS = os.path.join(HERE, "resnet18_fp16.pt")
+# Half-precision weights (about 22 MB) are stored in 7 small pieces: resnet18_fp16.pt.part00 ... part06
+PARTS = sorted(glob.glob(os.path.join(HERE, "resnet18_fp16.pt.part*")))
 N_CLASSES = 6
 SIZE = 224
 MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
@@ -38,7 +41,8 @@ preprocess = transforms.Compose([
 def load_model():
     model = models.resnet18(weights=None)
     model.fc = nn.Linear(model.fc.in_features, N_CLASSES)
-    state = torch.load(WEIGHTS, map_location="cpu")
+    buf = io.BytesIO(b"".join(open(p, "rb").read() for p in PARTS))
+    state = torch.load(buf, map_location="cpu")
     state = {k: (v.float() if v.is_floating_point() else v) for k, v in state.items()}  # fp16 -> fp32
     model.load_state_dict(state)
     return model.eval()
