@@ -1,5 +1,7 @@
 # Surface Defect Detection: CNN, Transfer Learning and Grad-CAM
 
+**Live demo:** https://steel-defect-detector.streamlit.app/ (upload a steel surface image to get the ResNet18 prediction and Grad-CAM heatmap; app code is in `demo/`).
+
 Classifies hot-rolled steel surface defects with a small CNN trained from scratch and an ImageNet-pretrained ResNet18, then explains predictions with Grad-CAM heatmaps.
 
 **Why this matters:** automated visual inspection reduces scrap and manual QC cost in manufacturing. Explainability (Grad-CAM) helps engineers trust where the model is looking.
